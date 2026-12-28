@@ -3,7 +3,10 @@
 const BASE = document.currentScript.src.replace(/[^/]*$/, '') + 'vins/';
 /* from / to = local time, "to" is the first moment when it is no longer shown */
 const SEASONS = [{ id:'novyrok', pro:true, from:new Date(2026, 11, 27), to:new Date(2027, 0, 7), bg:'linear-gradient(120deg,#24135c,#7a2a9e)', ink:'#fff', pill:'#ffd866', back:'#24135c',
-  t:{ sk:['Pošli novoročný vinš','Veselé video s hudbou pre rodinu a kamarátov 🎉'], cs:['Pošli novoroční přání','Veselé video s hudbou pro rodinu a kamarády 🎉'], en:['Send a New Year wish','A funny video with music for family and friends 🎉'],
+  /* where the videos are: one small commit per language (CDN limit 50 MB), '*' = all others */
+  src:{ sk:'610fbe2ed004f17f30a03a092ceb17e5e994236d', '*':'12b8ad7db00c69cb96ccde4eecd3655793cfeaaf' },
+  items:{ sk:[['','Pohoda'],['chut','Dobrá chuť'],['partia','Partia'],['laska','Láska'],['kalendar','Kalendár'],['starosti','Bez starostí'],['anjel','Anjel'],['polnoc','Polnoc']] },
+  t:{ sk:['Pošli novoročný vinš','Vyber si z 8 veselých videí s hudbou 🎉'], cs:['Pošli novoroční přání','Veselé video s hudbou pro rodinu a kamarády 🎉'], en:['Send a New Year wish','A funny video with music for family and friends 🎉'],
       de:['Schick einen Neujahrsgruß','Ein lustiges Video mit Musik für Familie und Freunde 🎉'], es:['Envía una felicitación de Año Nuevo','Un vídeo divertido con música para familia y amigos 🎉'], pl:['Wyślij życzenia noworoczne','Wesoły film z muzyką dla rodziny i przyjaciół 🎉'] } },
 { id:'vianoce', from:new Date(2026, 11, 1), to:new Date(2026, 11, 27), bg:'linear-gradient(120deg,#8d1525,#d2323f)', ink:'#fff', pill:'#ffd866',
   t:{ sk:['Pošli vianočný vinš','Video s hudbou pre niekoho, koho máš rád ❤️'], cs:['Pošli vánoční přání','Video s hudbou pro někoho, koho máš rád ❤️'], en:['Send a Christmas wish','A video with music for someone you love ❤️'],
@@ -20,14 +23,14 @@ const lg = () => S.t[langEl.value] ? langEl.value : 'en';
 const css = document.createElement('style');
 css.textContent = '.vcard{display:flex;align-items:center;gap:14px;width:100%;text-align:left;border:0;border-radius:18px;padding:10px 14px 10px 10px;margin:0 0 14px;color:' + S.ink + ';background:' + S.bg + ';cursor:pointer;font:inherit}.vcard[hidden]{display:none}' +
  '.vcard img{width:76px;height:112px;object-fit:cover;border-radius:12px;flex:0 0 auto;background:rgba(255,255,255,.15)}.vcard b{display:block;font-size:18px;font-weight:900;line-height:1.15}.vcard span{display:block;font-size:13px;line-height:1.35;margin:5px 0 9px}.vcard i{display:inline-block;font-style:normal;font-weight:800;font-size:13px;background:' + S.pill + ';color:#4a0b15;border-radius:999px;padding:6px 13px}' +
- '.vplay{display:block;width:auto;max-width:100%;height:min(58vh,560px);aspect-ratio:9/16;margin:0 auto;border-radius:16px;background:' + (S.back || '#7d1220') + '}.vnote{margin:0;text-align:center;font-size:13px;line-height:1.4;min-height:18px}';
+ '.vplay{display:block;width:auto;max-width:100%;height:min(58vh,560px);aspect-ratio:9/16;margin:0 auto;border-radius:16px;background:' + (S.back || '#7d1220') + '}.vnav{display:flex;align-items:center;justify-content:center;gap:14px;margin:0}.vnav[hidden]{display:none}.vnav b{min-width:150px;text-align:center;font-size:15px;line-height:1.25}.vnav b small{display:block;font-weight:600;font-size:12px;opacity:.65}.vnav button{width:46px;height:42px;border:0;border-radius:14px;background:var(--chip,#efe9e0);color:#1b1e25;font-size:24px;font-weight:900;line-height:1;cursor:pointer}.vpick .vplay{height:min(52vh,560px)}.vnote{margin:0;text-align:center;font-size:13px;line-height:1.4;min-height:18px}';
 document.head.appendChild(css);
 
 const card = document.createElement('button'); card.type = 'button'; card.className = 'vcard'; card.id = 'vcard';
 card.innerHTML = '<img alt=""><div><b></b><span></span><i></i></div>';
 grid.parentNode.insertBefore(card, grid);
 const veil = document.createElement('div'); veil.className = 'veil'; veil.id = 'vVeil'; veil.hidden = true;
-veil.innerHTML = '<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="vTitle" style="max-width:440px;grid-template-columns:1fr"><div class="bar"><h2 id="vTitle"></h2><button class="x" id="vClose" type="button" aria-label="×">×</button></div><video class="vplay" id="vVid" playsinline loop controls></video><p class="vnote" id="vNote" role="status"></p><div id="vActs"></div></div>';
+veil.innerHTML = '<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="vTitle" style="max-width:440px;grid-template-columns:1fr"><div class="bar"><h2 id="vTitle"></h2><button class="x" id="vClose" type="button" aria-label="×">×</button></div><video class="vplay" id="vVid" playsinline loop controls></video><div class="vnav" id="vNav"><button id="vPrev" type="button" aria-label="‹">‹</button><b id="vName" aria-live="polite"></b><button id="vNext" type="button" aria-label="›">›</button></div><p class="vnote" id="vNote" role="status"></p><div id="vActs"></div></div>';
 document.body.appendChild(veil);
 const $v = id => document.getElementById(id), vid = $v('vVid'), note = $v('vNote');
 const send = $('#send').cloneNode(false), save = $('#save').cloneNode(false); send.id = 'vSend'; save.id = 'vSave';
@@ -35,20 +38,29 @@ const acts = $('#acts').cloneNode(false); acts.id = 'vActs'; acts.hidden = false
 
 const files = {}, urls = {};
 /* Pro gets the file without the stickmo.app mark */
-const key = l => l + (S.pro && pro ? '-pro' : '');
-function load(l){ return files[l] || (files[l] = fetch(BASE + S.id + '-' + l + '.mp4').then(r => { if(!r.ok) throw new Error(r.status); return r.blob(); }).then(b => new File([b], 'stickmo-' + S.id + '-' + l.slice(0, 2) + '.mp4', { type:'video/mp4' })).catch(e => { delete files[l]; throw e; })); }
+let at = 0;
+const dir = l => { const h = S.src && (S.src[l] || S.src['*']); return h && /@[0-9a-f]{40}\//.test(BASE) ? BASE.replace(/@[0-9a-f]{40}\//, '@' + h + '/') : BASE; };
+const list = l => (S.items && S.items[l]) || [['','']], item = l => list(l)[at % list(l).length][0];
+const base = l => l + (item(l) ? '-' + item(l) : ''), key = l => base(l) + (S.pro && pro ? '-pro' : '');
+function load(l){ return files[l] || (files[l] = fetch(dir(l.slice(0, 2)) + S.id + '-' + l + '.mp4').then(r => { if(!r.ok) throw new Error(r.status); return r.blob(); }).then(b => new File([b], 'stickmo-' + S.id + '-' + l.slice(0, 2) + '.mp4', { type:'video/mp4' })).catch(e => { delete files[l]; throw e; })); }
 let file = null, turn = 0;
-function paint(){ const l = lg(); card.querySelector('img').src = BASE + S.id + '-' + l + '.jpg'; card.querySelector('b').textContent = S.t[l][0]; card.querySelector('span').textContent = S.t[l][1]; card.querySelector('i').textContent = OPEN[l]; $v('vTitle').textContent = S.t[l][0]; send.textContent = T('send'); save.textContent = T('save'); }
+function paint(){ const l = lg(); card.querySelector('img').src = dir(l) + S.id + '-' + l + '.jpg'; card.querySelector('b').textContent = S.t[l][0]; card.querySelector('span').textContent = S.t[l][1]; card.querySelector('i').textContent = OPEN[l]; $v('vTitle').textContent = S.t[l][0]; send.textContent = T('send'); save.textContent = T('save'); }
 async function open(){
   const l = lg(), my = ++turn; paint(); file = null; send.disabled = save.disabled = true; note.textContent = LOAD[l];
-  vid.removeAttribute('src'); vid.poster = BASE + S.id + '-' + l + '.jpg'; veil.hidden = false;
+  vid.removeAttribute('src'); vid.poster = dir(l) + S.id + '-' + base(l) + '.jpg'; nav(l); veil.hidden = false;
   if(sheetState() !== 'vins') history.pushState({ sheet:'vins' }, '');
   try { const k = key(l), f = await load(k); if(my !== turn) return; file = f; vid.src = urls[k] || (urls[k] = URL.createObjectURL(f)); note.textContent = ''; send.disabled = save.disabled = false; vid.play().catch(() => {}); }
   catch(e){ if(my === turn) note.textContent = NET[l]; }
 }
+function nav(l){ const a = list(l), one = a.length < 2, i = at % a.length; $v('vNav').hidden = one; veil.classList.toggle('vpick', !one); $v('vName').innerHTML = one ? '' : a[i][1] + '<small>' + (i + 1) + ' / ' + a.length + '</small>'; }
+function step(d){ const n = list(lg()).length; if(n < 2) return; at = (at % n + d + n) % n; open(); }
+$v('vPrev').onclick = () => step(-1); $v('vNext').onclick = () => step(1);
+let sx = null, sy = 0;
+vid.addEventListener('touchstart', e => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive:true });
+vid.addEventListener('touchend', e => { if(sx === null) return; const t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy; sx = null; if(Math.abs(dx) > 60 && Math.abs(dx) > 2*Math.abs(dy)) step(dx < 0 ? 1 : -1); }, { passive:true });
 function hide(){ turn++; vid.pause(); veil.hidden = true; }
 function close(){ if(sheetState() === 'vins') history.back(); else hide(); }
-card.onclick = open; $v('vClose').onclick = close; veil.onclick = e => { if(e.target === veil) close(); };
+card.onclick = () => { at = 0; open(); }; $v('vClose').onclick = close; veil.onclick = e => { if(e.target === veil) close(); };
 addEventListener('popstate', () => { if(sheetState() !== 'vins' && !veil.hidden) hide(); });
 document.addEventListener('keydown', e => { if(e.key === 'Escape' && !veil.hidden) close(); });
 send.onclick = async () => {
