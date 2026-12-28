@@ -4,11 +4,15 @@ const BASE = document.currentScript.src.replace(/[^/]*$/, '') + 'vins/';
 /* from / to = local time, "to" is the first moment when it is no longer shown */
 const SEASONS = [{ id:'novyrok', pro:true, from:new Date(2026, 11, 27), to:new Date(2027, 0, 7), bg:'linear-gradient(120deg,#24135c,#7a2a9e)', ink:'#fff', pill:'#ffd866', back:'#24135c',
   /* where the videos are: one small commit per language (CDN limit 50 MB), '*' = all others */
-  src:{ sk:'1e7a8bec871f0a905e3d5c1d50209c340eb61630', '*':'484d9be1b00bf595ef8696e3bf6ef3773e662c1d' },
-  items:{ cs:[['','Pohoda'],['six','Six Seven']], en:[['','Good vibes'],['six','Six Seven']], de:[['','Gute Laune'],['six','Six Seven']], es:[['','Buena vida'],['six','Six Seven']], pl:[['','Luz'],['six','Six Seven']],
+  src:{ sk:'1e7a8bec871f0a905e3d5c1d50209c340eb61630', cs:'855571a9d49f9e089d1212fecdf9034132623f81', en:'cbef25ae851dae5a022eec2bb58189679de5fca3', de:'9bd8e1e0b23d31fc66f69b49d44a085e648abe06', es:'ceaa16ed0c26799765db089a66c1144347c78e39', pl:'717a82a555cb77c385acb12e9725a2414dbafac5' },
+  items:{ cs:[['','Pohoda'],['six','Six Seven'],['chut','Dobrou chuť'],['partia','Parta'],['laska','Láska'],['kalendar','Kalendář'],['starosti','Bez starostí'],['anjel','Anděl'],['polnoc','Půlnoc']],
+    en:[['','Good vibes'],['six','Six Seven'],['chut','Eat the cake'],['partia','Best friends'],['laska','Love'],['kalendar','Calendar'],['starosti','No worries'],['anjel','Angel'],['polnoc','Midnight']],
+    de:[['','Gute Laune'],['six','Six Seven'],['chut','Guten Hunger'],['partia','Clique'],['laska','Liebe'],['kalendar','Kalender'],['starosti','Ohne Sorgen'],['anjel','Engel'],['polnoc','Mitternacht']],
+    es:[['','Buena vida'],['six','Six Seven'],['chut','Buen provecho'],['partia','Amigos'],['laska','Amor'],['kalendar','Calendario'],['starosti','Sin penas'],['anjel','Ángel'],['polnoc','Medianoche']],
+    pl:[['','Luz'],['six','Six Seven'],['chut','Smacznego'],['partia','Paczka'],['laska','Miłość'],['kalendar','Kalendarz'],['starosti','Bez trosk'],['anjel','Anioł'],['polnoc','Północ']],
     sk:[['','Pohoda'],['six','Six Seven'],['chut','Dobrá chuť'],['partia','Partia'],['laska','Láska'],['kalendar','Kalendár'],['starosti','Bez starostí'],['anjel','Anjel'],['polnoc','Polnoc']] },
-  t:{ sk:['Pošli novoročný vinš','Vyber si z 9 veselých videí s hudbou 🎉'], cs:['Pošli novoroční přání','Veselé video s hudbou pro rodinu a kamarády 🎉'], en:['Send a New Year wish','A funny video with music for family and friends 🎉'],
-      de:['Schick einen Neujahrsgruß','Ein lustiges Video mit Musik für Familie und Freunde 🎉'], es:['Envía una felicitación de Año Nuevo','Un vídeo divertido con música para familia y amigos 🎉'], pl:['Wyślij życzenia noworoczne','Wesoły film z muzyką dla rodziny i przyjaciół 🎉'] } },
+  t:{ sk:['Pošli novoročný vinš','Vyber si z 9 veselých videí s hudbou 🎉'], cs:['Pošli novoroční přání','Vyber si z 9 veselých videí s hudbou 🎉'], en:['Send a New Year wish','Pick one of 9 funny videos with music 🎉'],
+      de:['Schick einen Neujahrsgruß','Wähle aus 9 lustigen Videos mit Musik 🎉'], es:['Envía una felicitación de Año Nuevo','Elige entre 9 vídeos divertidos con música 🎉'], pl:['Wyślij życzenia noworoczne','Wybierz jeden z 9 wesołych filmów z muzyką 🎉'] } },
 { id:'vianoce', from:new Date(2026, 11, 1), to:new Date(2026, 11, 27), bg:'linear-gradient(120deg,#8d1525,#d2323f)', ink:'#fff', pill:'#ffd866',
   t:{ sk:['Pošli vianočný vinš','Video s hudbou pre niekoho, koho máš rád ❤️'], cs:['Pošli vánoční přání','Video s hudbou pro někoho, koho máš rád ❤️'], en:['Send a Christmas wish','A video with music for someone you love ❤️'],
       de:['Schick einen Weihnachtsgruß','Ein Video mit Musik für jemanden, den du magst ❤️'], es:['Envía una felicitación navideña','Un vídeo con música para alguien a quien quieres ❤️'], pl:['Wyślij życzenia świąteczne','Film z muzyką dla kogoś, kogo lubisz ❤️'] } }];
