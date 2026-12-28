@@ -4,9 +4,10 @@ const BASE = document.currentScript.src.replace(/[^/]*$/, '') + 'vins/';
 /* from / to = local time, "to" is the first moment when it is no longer shown */
 const SEASONS = [{ id:'novyrok', pro:true, from:new Date(2026, 11, 27), to:new Date(2027, 0, 7), bg:'linear-gradient(120deg,#24135c,#7a2a9e)', ink:'#fff', pill:'#ffd866', back:'#24135c',
   /* where the videos are: one small commit per language (CDN limit 50 MB), '*' = all others */
-  src:{ sk:'610fbe2ed004f17f30a03a092ceb17e5e994236d', '*':'12b8ad7db00c69cb96ccde4eecd3655793cfeaaf' },
-  items:{ sk:[['','Pohoda'],['chut','Dobrá chuť'],['partia','Partia'],['laska','Láska'],['kalendar','Kalendár'],['starosti','Bez starostí'],['anjel','Anjel'],['polnoc','Polnoc']] },
-  t:{ sk:['Pošli novoročný vinš','Vyber si z 8 veselých videí s hudbou 🎉'], cs:['Pošli novoroční přání','Veselé video s hudbou pro rodinu a kamarády 🎉'], en:['Send a New Year wish','A funny video with music for family and friends 🎉'],
+  src:{ sk:'1e7a8bec871f0a905e3d5c1d50209c340eb61630', '*':'484d9be1b00bf595ef8696e3bf6ef3773e662c1d' },
+  items:{ cs:[['','Pohoda'],['six','Six Seven']], en:[['','Good vibes'],['six','Six Seven']], de:[['','Gute Laune'],['six','Six Seven']], es:[['','Buena vida'],['six','Six Seven']], pl:[['','Luz'],['six','Six Seven']],
+    sk:[['','Pohoda'],['six','Six Seven'],['chut','Dobrá chuť'],['partia','Partia'],['laska','Láska'],['kalendar','Kalendár'],['starosti','Bez starostí'],['anjel','Anjel'],['polnoc','Polnoc']] },
+  t:{ sk:['Pošli novoročný vinš','Vyber si z 9 veselých videí s hudbou 🎉'], cs:['Pošli novoroční přání','Veselé video s hudbou pro rodinu a kamarády 🎉'], en:['Send a New Year wish','A funny video with music for family and friends 🎉'],
       de:['Schick einen Neujahrsgruß','Ein lustiges Video mit Musik für Familie und Freunde 🎉'], es:['Envía una felicitación de Año Nuevo','Un vídeo divertido con música para familia y amigos 🎉'], pl:['Wyślij życzenia noworoczne','Wesoły film z muzyką dla rodziny i przyjaciół 🎉'] } },
 { id:'vianoce', from:new Date(2026, 11, 1), to:new Date(2026, 11, 27), bg:'linear-gradient(120deg,#8d1525,#d2323f)', ink:'#fff', pill:'#ffd866',
   t:{ sk:['Pošli vianočný vinš','Video s hudbou pre niekoho, koho máš rád ❤️'], cs:['Pošli vánoční přání','Video s hudbou pro někoho, koho máš rád ❤️'], en:['Send a Christmas wish','A video with music for someone you love ❤️'],
