@@ -5,12 +5,15 @@ const BASE = document.currentScript.src.replace(/[^/]*$/, '') + 'vins/';
 const SEASONS = [{ id:'novyrok', pro:true, from:new Date(2026, 11, 27), to:new Date(2027, 0, 7), bg:'linear-gradient(120deg,#24135c,#7a2a9e)', ink:'#fff', pill:'#ffd866', back:'#24135c',
   /* where the videos are: one small commit per language (CDN limit 50 MB), '*' = all others */
   src:{ sk:'1e7a8bec871f0a905e3d5c1d50209c340eb61630', cs:'855571a9d49f9e089d1212fecdf9034132623f81', en:'cbef25ae851dae5a022eec2bb58189679de5fca3', de:'9bd8e1e0b23d31fc66f69b49d44a085e648abe06', es:'ceaa16ed0c26799765db089a66c1144347c78e39', pl:'717a82a555cb77c385acb12e9725a2414dbafac5' },
+  /* single videos with a commit of their own */
+  only:{ peniaze:'70b71e16bcc639137e472625beb5f37d791e6c3f' },
+  /* [file, name, first moment when it is no longer offered] */
   items:{ cs:[['','Pohoda'],['six','Six Seven'],['chut','Dobrou chuť'],['partia','Parta'],['laska','Láska'],['kalendar','Kalendář'],['starosti','Bez starostí'],['anjel','Anděl'],['polnoc','Půlnoc']],
-    en:[['','Good vibes'],['six','Six Seven'],['chut','Eat the cake'],['partia','Best friends'],['laska','Love'],['kalendar','Calendar'],['starosti','No worries'],['anjel','Angel'],['polnoc','Midnight']],
+    en:[['peniaze','So much money',new Date(2027, 0, 1)],['','Good vibes'],['six','Six Seven'],['chut','Eat the cake'],['partia','Best friends'],['laska','Love'],['kalendar','Calendar'],['starosti','No worries'],['anjel','Angel'],['polnoc','Midnight']],
     de:[['','Gute Laune'],['six','Six Seven'],['chut','Guten Hunger'],['partia','Clique'],['laska','Liebe'],['kalendar','Kalender'],['starosti','Ohne Sorgen'],['anjel','Engel'],['polnoc','Mitternacht']],
     es:[['','Buena vida'],['six','Six Seven'],['chut','Buen provecho'],['partia','Amigos'],['laska','Amor'],['kalendar','Calendario'],['starosti','Sin penas'],['anjel','Ángel'],['polnoc','Medianoche']],
     pl:[['','Luz'],['six','Six Seven'],['chut','Smacznego'],['partia','Paczka'],['laska','Miłość'],['kalendar','Kalendarz'],['starosti','Bez trosk'],['anjel','Anioł'],['polnoc','Północ']],
-    sk:[['','Pohoda'],['six','Six Seven'],['chut','Dobrá chuť'],['partia','Partia'],['laska','Láska'],['kalendar','Kalendár'],['starosti','Bez starostí'],['anjel','Anjel'],['polnoc','Polnoc']] },
+    sk:[['peniaze','Nechcem machrovať',new Date(2027, 0, 1)],['','Pohoda'],['six','Six Seven'],['chut','Dobrá chuť'],['partia','Partia'],['laska','Láska'],['kalendar','Kalendár'],['starosti','Bez starostí'],['anjel','Anjel'],['polnoc','Polnoc']] },
   t:{ sk:['Pošli novoročný vinš','Vyber si z 9 veselých videí s hudbou 🎉'], cs:['Pošli novoroční přání','Vyber si z 9 veselých videí s hudbou 🎉'], en:['Send a New Year wish','Pick one of 9 funny videos with music 🎉'],
       de:['Schick einen Neujahrsgruß','Wähle aus 9 lustigen Videos mit Musik 🎉'], es:['Envía una felicitación de Año Nuevo','Elige entre 9 vídeos divertidos con música 🎉'], pl:['Wyślij życzenia noworoczne','Wybierz jeden z 9 wesołych filmów z muzyką 🎉'] } },
 { id:'vianoce', from:new Date(2026, 11, 1), to:new Date(2026, 11, 27), bg:'linear-gradient(120deg,#8d1525,#d2323f)', ink:'#fff', pill:'#ffd866',
@@ -44,15 +47,16 @@ const acts = $('#acts').cloneNode(false); acts.id = 'vActs'; acts.hidden = false
 const files = {}, urls = {};
 /* Pro gets the file without the stickmo.app mark */
 let at = 0;
-const dir = l => { const h = S.src && (S.src[l] || S.src['*']); return h && /@[0-9a-f]{40}\//.test(BASE) ? BASE.replace(/@[0-9a-f]{40}\//, '@' + h + '/') : BASE; };
-const list = l => (S.items && S.items[l]) || [['','']], item = l => list(l)[at % list(l).length][0];
+const dir = k => { const l = k.slice(0, 2), o = Object.keys(S.only || {}).find(i => k.includes('-' + i)), h = o ? S.only[o] : S.src && (S.src[l] || S.src['*']); return h && /@[0-9a-f]{40}\//.test(BASE) ? BASE.replace(/@[0-9a-f]{40}\//, '@' + h + '/') : BASE; };
+const list = l => ((S.items && S.items[l]) || [['','']]).filter(i => !i[2] || new Date() < i[2]), item = l => list(l)[at % list(l).length][0];
 const base = l => l + (item(l) ? '-' + item(l) : ''), key = l => base(l) + (S.pro && pro ? '-pro' : '');
-function load(l){ return files[l] || (files[l] = fetch(dir(l.slice(0, 2)) + S.id + '-' + l + '.mp4').then(r => { if(!r.ok) throw new Error(r.status); return r.blob(); }).then(b => new File([b], 'stickmo-' + S.id + '-' + l.slice(0, 2) + '.mp4', { type:'video/mp4' })).catch(e => { delete files[l]; throw e; })); }
+const first = l => l + (list(l)[0][0] ? '-' + list(l)[0][0] : '');
+function load(l){ return files[l] || (files[l] = fetch(dir(l) + S.id + '-' + l + '.mp4').then(r => { if(!r.ok) throw new Error(r.status); return r.blob(); }).then(b => new File([b], 'stickmo-' + S.id + '-' + l.slice(0, 2) + '.mp4', { type:'video/mp4' })).catch(e => { delete files[l]; throw e; })); }
 let file = null, turn = 0;
-function paint(){ const l = lg(); card.querySelector('img').src = dir(l) + S.id + '-' + l + '.jpg'; card.querySelector('b').textContent = S.t[l][0]; card.querySelector('span').textContent = S.t[l][1]; card.querySelector('i').textContent = OPEN[l]; $v('vTitle').textContent = S.t[l][0]; send.textContent = T('send'); save.textContent = T('save'); }
+function paint(){ const l = lg(); card.querySelector('img').src = dir(first(l)) + S.id + '-' + first(l) + '.jpg'; card.querySelector('b').textContent = S.t[l][0]; card.querySelector('span').textContent = S.t[l][1].replace(/\b9\b/, list(l).length); card.querySelector('i').textContent = OPEN[l]; $v('vTitle').textContent = S.t[l][0]; send.textContent = T('send'); save.textContent = T('save'); }
 async function open(){
   const l = lg(), my = ++turn; paint(); file = null; send.disabled = save.disabled = true; note.textContent = LOAD[l];
-  vid.removeAttribute('src'); vid.poster = dir(l) + S.id + '-' + base(l) + '.jpg'; nav(l); veil.hidden = false;
+  vid.removeAttribute('src'); vid.poster = dir(base(l)) + S.id + '-' + base(l) + '.jpg'; nav(l); veil.hidden = false;
   if(sheetState() !== 'vins') history.pushState({ sheet:'vins' }, '');
   try { const k = key(l), f = await load(k); if(my !== turn) return; file = f; vid.src = urls[k] || (urls[k] = URL.createObjectURL(f)); note.textContent = ''; send.disabled = save.disabled = false; vid.play().catch(() => {}); }
   catch(e){ if(my === turn) note.textContent = NET[l]; }
